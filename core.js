@@ -51,7 +51,8 @@ const talk=(room,cast,lines)=>new Promise(r=>{let i=-1,cur=null;const who={};for
  const end=()=>{setUI('');r()},go=()=>{i++;if(i>=lines.length)return end();cur=lines[i];if(cur[2])for(const k in cur[2])Object.assign(who[k]||{},cur[2][k]);$('.talk b').textContent=NAME[cur[0]]||'';$('.talk').classList.toggle('nar',!NAME[cur[0]]);$('.talk p').innerHTML=cur[1];SND[cur[3]||'tick']()};
  $('.talk').onclick=go;$('.skip').onclick=end;go()});
 /* 保存 */
-const KEY='kusoge_marathon_v1';let DB={best:0,runs:0,fin:0,ends:{},cur:null,pref:{},sen:0,wld:0,lastPref:0};try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const KEY='kusoge_marathon_v1';let DB={best:0,runs:0,fin:0,ends:{},cur:null,pref:{},sen:0,wld:0,lastPref:0,rk:{}};try{DB=Object.assign(DB,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const setRk=(id,n)=>{if(!DB.rk[id]||n<DB.rk[id])DB.rk[id]=n};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 let P=null;const belly=()=>P?clamp(1.1-clamp((P.leg+P.lung+P.core+P.gut-38)/150,0,1)*.7-(84.2-P.wt)*.03,0,1.25):1.1;
 const hm=m=>`${m/60|0}:${String(m%60|0).padStart(2,'0')}:${String(m*60%60|0).padStart(2,'0')}`;

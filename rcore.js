@@ -48,6 +48,7 @@ const mkRace=(cfg,st,on=()=>{})=>{
  const fire=e=>{
   if(e.type==='aid'){for(let i=0;i<3;i++)put(i===1?'banana':'water',S.W+200+i*110,{cy:45});S.objs=S.objs.filter(o=>!OBS[o.type]||o.x<S.W);S.next=620;put('table',S.W+300)}
   else if(e.type==='rush'){S.mode='rush';S.rush=mkRush({exc:cfg.exc,n:e.n,spd:e.spd||235,gap:e.gap||.95,real:e.real||.2});S.objs=S.objs.filter(o=>o.x<S.W*.8)}
+  else if(e.type==='five'){S.objs=S.objs.filter(o=>o.x<S.W);for(let i=0;i<12;i++)put('coin',S.W+120+i*74,{cy:i%4===3?112:44,hand:1});S.next=1150}
   else if(e.type==='hill')S.hill={to:e.km+e.len,dir:e.dir};
   else if(e.type==='wall'){S.mode='wall';S.objs=[];S.wall={hp:100,phase:'talk',t:0,sh:0};S.rush=null}
   else if(e.type==='gate')S.snap={km:S.km,t:S.t,evI:S.evI,legs:S.legs};
@@ -105,12 +106,12 @@ const mkRace=(cfg,st,on=()=>{})=>{
 
 const COURSE={
  dash:{km:1.2,k:.25,limit:999,diff:.2,dash:1,name:'弁当買い出しダッシュ'},
- ten:{km:10,k:.72,limit:100,diff:.15,legK:1.2,name:'町内会10キロ走',ev:[{km:1,type:'say',id:'t1'},{km:3,type:'aid'},{km:4.2,type:'say',id:'t2'},{km:5,type:'rush',n:6,gap:1.15,spd:215,real:.15},{km:7,type:'hill',len:1,dir:1},{km:8.2,type:'say',id:'t3'}]},
- half:{km:21.0975,k:.95,limit:210,diff:.35,legK:1.05,name:'川ぞいハーフ',ev:[{km:2,type:'say',id:'h1'},{km:5,type:'aid'},{km:6.5,type:'rush',n:8,gap:1,spd:230,real:.22},{km:9,type:'hill',len:1.4,dir:1},{km:10.5,type:'hill',len:1.2,dir:-1},{km:12,type:'aid'},{km:13.5,type:'say',id:'h2'},{km:15,type:'rush',n:10,gap:.95,spd:240,real:.25},{km:18,type:'aid'},{km:19,type:'say',id:'h3'}]},
- full:{km:42.195,k:1,limit:420,diff:.35,name:'第42回 ひとまず市民マラソン',ev:[
-  {km:.6,type:'say',id:'f0'},{km:3,type:'say',id:'f3'},{km:5,type:'aid'},{km:6.2,type:'say',id:'f5'},{km:8,type:'hill',len:1.3,dir:1},{km:9.4,type:'hill',len:1.1,dir:-1},
-  {km:10,type:'gate',n:10},{km:10.4,type:'aid'},{km:12,type:'phone'},{km:14,type:'rush',n:9,gap:1,spd:235,real:.2},{km:16,type:'aid'},{km:17.5,type:'say',id:'f17'},
-  {km:20,type:'gate',n:20},{km:21.0975,type:'cut',id:'half'},{km:21.6,type:'aid'},{km:22.4,type:'hill',len:1.1,dir:1},{km:23.8,type:'stand'},{km:25,type:'smoke'},{km:26.5,type:'rush',n:11,gap:.92,spd:250,real:.25},{km:28.6,type:'aid'},
-  {km:29.6,type:'gate',n:30},{km:30,type:'wall'},{km:31.5,type:'say',id:'f31'},{km:33,type:'aid'},{km:34.9,type:'gate',n:35},{km:35,type:'bus'},{km:36.3,type:'hill',len:1.6,dir:1},{km:38,type:'aid'},{km:38.4,type:'say',id:'f38'},{km:38.9,type:'rush',n:6,gap:.85,spd:260,real:.12},{km:40.3,type:'lantern'},{km:42,type:'last'}]}
+ ten:{km:10,k:.72,limit:100,diff:.15,legK:1.2,ent:324,name:'町内会10キロ走',ev:[{km:1,type:'say',id:'t1'},{km:3,type:'aid'},{km:4.2,type:'say',id:'t2'},{km:5,type:'rush',n:6,gap:1.15,spd:215,real:.15},{km:7,type:'hill',len:1,dir:1},{km:8.2,type:'say',id:'t3'}]},
+ half:{km:21.0975,k:.95,limit:210,diff:.35,legK:1.05,ent:2860,name:'川ぞいハーフ',ev:[{km:2,type:'say',id:'h1'},{km:5,type:'aid'},{km:6.5,type:'rush',n:8,gap:1,spd:230,real:.22},{km:9,type:'hill',len:1.4,dir:1},{km:10.5,type:'hill',len:1.2,dir:-1},{km:12,type:'aid'},{km:13.5,type:'say',id:'h2'},{km:15,type:'rush',n:10,gap:.95,spd:240,real:.25},{km:18,type:'aid'},{km:19,type:'say',id:'h3'}]},
+ full:{km:42.195,k:1,limit:420,diff:.35,ent:12042,name:'第42回 ひとまず市民マラソン',ev:[
+  {km:.6,type:'say',id:'f0'},{km:3,type:'say',id:'f3'},{km:5,type:'aid'},{km:6.2,type:'say',id:'f5'},{km:7.2,type:'toilet'},{km:8,type:'hill',len:1.3,dir:1},{km:9.4,type:'hill',len:1.1,dir:-1},
+  {km:10,type:'gate',n:10},{km:10.4,type:'aid'},{km:12,type:'phone'},{km:13.2,type:'fridge'},{km:14,type:'rush',n:9,gap:1,spd:235,real:.2},{km:16,type:'aid'},{km:17.5,type:'say',id:'f17'},{km:18.5,type:'five'},{km:19.3,type:'balloon'},
+  {km:20,type:'gate',n:20},{km:21.0975,type:'cut',id:'half'},{km:21.6,type:'aid'},{km:22.4,type:'hill',len:1.1,dir:1},{km:23.8,type:'stand'},{km:25,type:'smoke'},{km:26.5,type:'rush',n:11,gap:.92,spd:250,real:.25},{km:27.8,type:'boss'},{km:28.6,type:'aid'},
+  {km:29.6,type:'gate',n:30},{km:30,type:'wall'},{km:31.5,type:'say',id:'f31'},{km:32.4,type:'lost'},{km:33,type:'aid'},{km:34.9,type:'gate',n:35},{km:35,type:'bus'},{km:36.3,type:'hill',len:1.6,dir:1},{km:38,type:'aid'},{km:38.4,type:'say',id:'f38'},{km:38.9,type:'rush',n:6,gap:.85,spd:260,real:.12},{km:40.3,type:'lantern'},{km:42,type:'last'}]}
 };
 if(typeof module!=='undefined')module.exports={mkRace,mkRush,COURSE,EXC,REAL};

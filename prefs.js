@@ -49,24 +49,34 @@ const PREF=`北海道|0|12|0|まっすぐすぎるマラソン|ジンギスカ�
 宮崎|5|2|10|南国すぎるマラソン|チキン南蛮|マンゴー|木かげが涼しそう|palm|0|hot
 鹿児島|5|1|10|火山灰ときどき晴れマラソン|さつまいも|黒豚|灰が降っている|volcano|1|
 沖縄|5|0|12|なんとかなるさマラソン|ソーキそば|サーターアンダギー|走らなくても何とかなる|palm|1|hot`.split('\n').map((l,i)=>{const[n,r,x,y,race,f1,f2,ex,land,hill,we]=l.split('|');return{id:i+1,n,full:n+({北海道:'',東京:'都',京都:'府',大阪:'府'}[n]??'県'),r:+r,x:+x,y:+y,race,f1,f2,ex,land,hill:+hill,we}});
+/* 参加人数（ゲームの中の設定。県の並び順） */
+[20480,4120,5360,14200,4080,4310,6240,13850,8260,9140,15700,17300,38420,28150,10260,12380,13120,9870,8930,9540,8710,11640,21900,9460,7820,16240,31760,20350,12190,6480,4230,4190,14850,9280,8640,8120,10370,10540,11290,14930,9710,6870,13460,4760,9150,10720,25830].forEach((n,i)=>PREF[i].ent=n);
+const nf=n=>String(n).replace(/\B(?=(\d{3})+$)/g,',');
+/* 市民ランナーのタイムの散らばり：[分, そのタイムまでにゴールする人の割合]。真ん中が4時間50分くらい */
+const FIELD=[[128,0],[150,.0008],[165,.004],[180,.022],[210,.08],[240,.2],[270,.36],[300,.54],[330,.7],[360,.83],[390,.91],[420,.96],[480,.99]];
+const ahead=T=>{if(T<=FIELD[0][0])return 0;for(let i=1;i<FIELD.length;i++)if(T<FIELD[i][0]){const[a,p]=FIELD[i-1],[b,q]=FIELD[i];return p+(q-p)*(T-a)/(b-a)}return .99};
+/* いまの順位。うしろのほうから出て、8キロまでに実力の位置へ。30キロまではまわりが飛ばしていて、壁で止まる */
+const fieldPos=(ent,len,km,t)=>{const u=Math.max(km,.4),T=t/u*len*Math.pow(42.195/len,1.06),early=len>42&&km<30.2?1.14:1,w=Math.min(1,km/Math.min(8,len*.4));return 1+Math.min(ent-1,Math.round((ent-1)*(.93*(1-w)+ahead(T*early)*w)))};
 const WEATHER={snow:'雪',rain:'雨',wind:'強い風',hot:'暑い','':'晴れ'};
 const ZONE={city:[0,1,0],tower:[0,0,1],castle:[0,1,1],sea:[1,2,2],islands:[1,2,2],lake:[1,2,3],bridge:[1,2,1],torii:[1,2,1],palm:[1,2,2],world:[0,0,0]};
 /* 2つ目の言い訳は、天気から */
 const WEX={snow:'雪でお休みだし',rain:'傘を忘れたし',wind:'風に押し返される',hot:'アスファルトが熱い'};
 const foodQ=p=>[[`「${p.f1}、持っていきな」`,['ほおに入れる','手をふって通る']],[`「${p.f2}も、あるよ」`,['それも、いただく','それも、断る']],[`「${p.n}に来て、食べないの？」`,['食べる','ゴールで食べる']]];
 /* 最初の本番は、坂はどの県でも同じ。景色・名物・言い訳・天気の見た目だけ変わる */
-const homeCfg=(base,p)=>Object.assign({},base,{name:p.race,pref:p,exc:[p.ex,WEX[p.we]||p.ex],food:foodQ(p)});
+const homeCfg=(base,p)=>Object.assign({},base,{name:p.race,pref:p,ent:p.ent,exc:[p.ex,WEX[p.we]||p.ex],food:foodQ(p)});
 /* 遠征。短めで、坂と天気が効く */
 const HILL=[[],[[8,1.2,1]],[[8,1.2,1],[17.2,1.3,1],[27.2,1,1]],[[6.6,1.3,1],[12.2,1.3,1],[17.2,1.4,1],[27,1.2,1],[36.2,1.4,1]]];
-const tourCfg=p=>{const ev=[{km:.6,type:'say',msg:['沿道',`ようこそ、${p.full}へ。　${WEATHER[p.we]}。`]},{km:5,type:'aid'},{km:10,type:'gate',n:10},{km:10.8,type:'rush',n:8,gap:1,spd:240,real:.2},{km:15,type:'aid'},{km:20,type:'gate',n:20},{km:21.4,type:'stand'},{km:24,type:'aid'},{km:25.4,type:'rush',n:9,gap:.92,spd:252,real:.24},{km:29.6,type:'gate',n:30},{km:30,type:'wall'},{km:33,type:'aid'},{km:34.9,type:'gate',n:35},{km:38,type:'aid'},{km:39,type:'rush',n:6,gap:.85,spd:262,real:.12},{km:42,type:'last'}];
+/* 本番の小ネタ。一般の大会は5つから3つ、選考会と世界大会は2つ */
+const gags=p=>{const L=p.ent?['toilet','balloon','boss','five','fridge']:['fridge','five'];for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L.slice(0,3).map((t,i)=>({km:[3.2,13.4,28.2][i],type:t}))};
+const tourCfg=p=>{const ev=[...gags(p),{km:.6,type:'say',msg:['沿道',`ようこそ、${p.full}へ。　${p.ent?`参加者、${nf(p.ent)}人。`:WEATHER[p.we]+'。'}`]},{km:5,type:'aid'},{km:10,type:'gate',n:10},{km:10.8,type:'rush',n:8,gap:1,spd:240,real:.2},{km:15,type:'aid'},{km:20,type:'gate',n:20},{km:21.4,type:'stand'},{km:24,type:'aid'},{km:25.4,type:'rush',n:9,gap:.92,spd:252,real:.24},{km:29.6,type:'gate',n:30},{km:30,type:'wall'},{km:32.2,type:'lost'},{km:33,type:'aid'},{km:34.9,type:'gate',n:35},{km:38,type:'aid'},{km:39,type:'rush',n:6,gap:.85,spd:262,real:.12},{km:42,type:'last'}];
  for(const[km,len,dir]of HILL[p.hill]){ev.push({km,len,dir,type:'hill'});if(km<30)ev.push({km:km+len+.1,len:.9,dir:-1,type:'hill'})}ev.sort((a,b)=>a.km-b.km);
- return{km:42.195,k:1.3,limit:390,diff:.42+p.hill*.04,name:p.race,sub:`${p.full}　42.195km`,ev,pref:p,exc:[p.ex,WEX[p.we]||p.ex],food:foodQ(p),brK:p.we==='hot'?1.12:p.we==='snow'?1.05:1,wind:p.we==='wind'?-.22:0}};
+ return{km:42.195,k:1.3,limit:390,diff:.42+p.hill*.04,name:p.race,sub:`${p.full}　42.195km`,ev,pref:p,ent:p.ent,exc:[p.ex,WEX[p.we]||p.ex],food:foodQ(p),brK:p.we==='hot'?1.12:p.we==='snow'?1.05:1,wind:p.we==='wind'?-.22:0}};
 /* 大きな大会。rank＝[1位,2位,3位]のタイム（分） */
 const SEN={id:0,n:'全国',full:'全日本選考会',race:'全日本選考会',f1:'選手用の弁当',f2:'記念のまんじゅう',ex:'代表は、荷が重い',land:'city',hill:1,we:''};
 const WLD={id:0,n:'世界',full:'世界大会',race:'四年に一度の世界大会',f1:'ピザ',f2:'タコス',ex:'時差ボケだし',land:'world',hill:2,we:''};
-const senCfg=()=>Object.assign(tourCfg(SEN),{rank:[205,222,240],k:1.1,limit:330,sub:'3位までが、日本代表',exc:['代表は荷が重い','上には上がいるし'],diff:.5});
-const wldCfg=()=>{const c=tourCfg(WLD);c.ev[0]={km:.6,type:'say',msg:['実況','世界の強豪、はやい、はやい！　ハムスターは最後尾！']};return Object.assign(c,{rank:[198,212,228],k:1,limit:330,sub:'42.195km　言い訳は、世界共通',exc:['時差ボケだし','水が合わない','世界は広すぎる','歌詞をおぼえてない'],diff:.6})};
+const senCfg=()=>Object.assign(tourCfg(SEN),{ent:132,rank:[205,222,240],k:1.1,limit:330,sub:'3位までが、日本代表',exc:['代表は荷が重い','上には上がいるし'],diff:.5});
+const wldCfg=()=>{const c=tourCfg(WLD);c.ev[0]={km:.6,type:'say',msg:['実況','世界の強豪、はやい、はやい！　ハムスターは最後尾！']};return Object.assign(c,{ent:108,rank:[198,212,228],k:1,limit:330,sub:'42.195km　言い訳は、世界共通',exc:['時差ボケだし','水が合わない','世界は広すぎる','歌詞をおぼえてない'],diff:.6})};
 /* いまの順位。30キロの壁で、強豪が止まる */
 const place=(rk,km,t)=>{const T=km>.5?t/km*42.195:rk[2]+40,q=T<=rk[0]?1:T<=rk[1]?2:T<=rk[2]?3:4+((T-rk[2])/3|0);return km<30?Math.min(99,q+24+((30-km)*1.2|0)):q};
 const NEED=5;
-if(typeof module!=='undefined')module.exports={PREF,tourCfg,senCfg,wldCfg,homeCfg,place};
+if(typeof module!=='undefined')module.exports={PREF,tourCfg,senCfg,wldCfg,homeCfg,place,fieldPos,nf};
