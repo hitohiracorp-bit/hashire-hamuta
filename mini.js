@@ -70,7 +70,7 @@ const refuse=(list,n,limit,o={})=>new Promise(r=>{const qs=list.slice().sort(()=
 
 const miniHud=d=>`<div class="mhud"><b>${d.name}</b><div class="g"><i></i></div><span class="tmr"></span></div>`;
 const runMini=async(id,lv)=>{const d=MINI[id];
- setScene({draw(c,W,H,G){({chair:ROOMS.office,copy:ROOMS.office,lunch:ROOMS.office,bed:ROOMS.home,nomi:ROOMS.veranda,dash:ROOMS.park}[id]||ROOMS.start)(c,W,H,G);man(c,W/2,G+16,LOOKS.omo,{s:1.8,belly:belly(),face:'sad',ph:V.t*2})}});setUI('');SND.bgm('mini');
+ setScene({draw(c,W,H,G){({chair:ROOMS.office,copy:ROOMS.office,lunch:ROOMS.office,bed:ROOMS.home,nomi:ROOMS.veranda,dash:ROOMS.park}[id]||ROOMS[d.bg]||ROOMS.start)(c,W,H,G);man(c,W/2,G+16,LOOKS.omo,{s:1.8,belly:belly(),face:d.x?'wow':'sad',ph:V.t*2})}});setUI('');SND.bgm(d.bgm||'mini');
  await ask({tag:`${d.when}　→　${STAT[d.stat][0]}`,title:d.name,html:`<p class="how">${d.how}</p>`,opts:[{t:'はじめる'}]});
  let score=0;
  if(d.ui==='dash'){const r=await runRace('dash',{});score=clamp(.45+r.coins*.016-r.hits*.17+r.maxCombo*.02,.05,1)}

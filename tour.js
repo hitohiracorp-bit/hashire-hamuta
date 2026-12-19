@@ -22,7 +22,7 @@ const tour=async()=>{SND.bgm('work');if(!P.tour){P.tour=1;P.trip=0;P.tph=0;P.tir
   await talk('office',[{id:'omo',x:.28,face:'sad'},{id:'shacho',x:.74,dir:-1,face:'happy'}],[['shacho','「腰野くん！　きみを、社の<b>広報ランナー</b>に任命する！」'],['omo','「……それは、仕事ですか」'],['shacho','「<b>有給</b>だ！」（休みを使うという意味）',{omo:{face:'wow'}},'stamp'],['n','<b>全国47都道府県。言い訳も、47通りある。</b>']])}
  for(;;){if(P.tph===0){const v=await pickPref();if(v==='title'){keep();return title()}if(v==='sen')await senbatsu();else if(v==='wld'){if(await world())return}else if(v!=='train')await trip(v);P.trip++;P.tph=1;keep()}
   if(P.tph===1){await doTrain(P.trip%2);P.tph=2;keep()}
-  if(P.tph===2){if(P.trip%2===0||P.tired>50)await night();P.tired=Math.max(0,P.tired-12);P.tph=0;keep();SND.bgm('work')}}};
+  if(P.tph===2){if(P.trip%2===0||P.tired>50)await night();P.tired=Math.max(0,P.tired-12);P.tph=0;keep();await ADBREAK();SND.bgm('work')}}};
 
 const grow=ok=>ok?{leg:3,lung:3,core:2,gut:3,tired:14,wt:-.4}:{gut:5,tired:10};
 const trip=async p=>{DB.lastPref=p.id;BANNER=p.race;

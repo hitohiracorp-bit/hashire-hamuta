@@ -15,6 +15,13 @@ const burst=(x,y,cols,n=14,v=260)=>{for(let i=0;i<n;i++){const a=Math.random()*6
 const CONF=['#d8452e','#ffe14d','#1463c8','#fff','#2f9d6a'];
 const wait=ms=>new Promise(r=>setTimeout(r,ms/(window.DEVSPEED||1)));
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+/* アプリ版の広告と買い切り。ウェブには window.APP_STORE が無いので、どれも何もしない。
+   ADBREAK は区切りのいい所でだけ呼ぶ。出すかどうか（初回まで・前の広告からの間）は向こうが決める。 */
+const INAPP=()=>!!window.APP_STORE;
+const ADBREAK=()=>window.APP_STORE?window.APP_STORE.next():Promise.resolve(false);
+const ADSHOP=()=>{if(window.APP_STORE)window.APP_STORE.open()};
+/* Android の戻るボタン。走っているあいだ（ボタン帯が出ているあいだ）は、押しても下がらない */
+window.appBack=()=>!!$('.bar');
 const setUI=h=>{KEYS={};ui.innerHTML=h;return ui};
 /* ボタン帯。押した瞬間に反応、キーボードも同じ動き */
 let KEYS={};
@@ -23,7 +30,7 @@ const bar=(bs,down,up=()=>{})=>{noBar();const el=document.createElement('div');e
  for(const b of bs){const e=document.createElement('button');e.className='pad '+(b.cls||'');e.dataset.id=b.id;e.innerHTML=`<b>${b.label}</b><small>${b.sub||''}<i class="kbd">${b.kl||''}</i></small>`;let on=false;const d=()=>{if(on)return;on=true;e.classList.add('on');SND.init();down(b.id)},u=()=>{if(!on)return;on=false;e.classList.remove('on');up(b.id)};
   e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId)}catch(_){}d()});for(const n of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(n,u);e.addEventListener('contextmenu',v=>v.preventDefault());for(const k of b.keys||[])KEYS[k]={d,u};el.appendChild(e)}
  ui.appendChild(el);return el};
-addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&!$('.modal')){e.preventDefault();if(!e.repeat)k.d()}else if(/^Digit[1-4]$/.test(e.code)){const b=$$('[data-n]',$('.modal')||document)[+e.code[5]-1];if(b&&!b.disabled)b.click()}else if((e.code==='Space'||e.code==='Enter')&&$('.talk')&&!$('.modal')){e.preventDefault();$('.talk').click()}});
+addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&!$('.modal')){e.preventDefault();if(!e.repeat)k.d()}else if(/^Digit[1-6]$/.test(e.code)){const b=$$('[data-n]',$('.modal')||document)[+e.code[5]-1];if(b&&!b.disabled)b.click()}else if((e.code==='Space'||e.code==='Enter')&&$('.talk')&&!$('.modal')){e.preventDefault();$('.talk').click()}});
 addEventListener('keyup',e=>{const k=KEYS[e.code];if(k)k.u()});addEventListener('pointerdown',()=>SND.init(),{capture:true});
 /* 大きな選択カード（ゼッケンの形） */
 const ask=o=>new Promise(r=>{const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="bibcard" role="dialog" aria-label="${esc(o.title)}"><i class="pin a"></i><i class="pin b"></i><i class="pin c"></i><i class="pin d"></i>${o.tag?`<p class="tag">${o.tag}</p>`:''}<h2>${o.title}</h2>${o.html||''}<div class="opts">${o.opts.map((x,i)=>`<button data-n="${i}" class="${x.cls||(i?'sub':'main')}"><b>${x.t}</b>${x.s?`<small>${x.s}</small>`:''}</button>`).join('')}</div></div>`;

@@ -8,6 +8,7 @@ const ang=o=>{const pose=(!o.pose||o.pose==='stand')&&(o.hold||o.cig)?'smoke':o.
  else if(pose==='sit'){legs=[[1.45,1.4],[1.35,1.42]];arms=[[.9,.7],[.8,.8]]}
  else if(pose==='tip'){up=4;legs=[[.04,.02],[-.04,.02]];arms=[[2.75,.2],[.2,.2]]}
  else if(pose==='fold'){legs=[[.12,.02],[-.12,.02]];arms=[[.5,1.9],[.3,2]]}
+ else if(pose==='pray'){legs=[[.1,.02],[-.1,.02]];arms=[[1.05,1.25],[1.35,1.1]]}
  else if(pose==='cheer'){legs=[[.14,.05],[-.14,.05]];const w=Math.sin(ph)*.25;arms=[[2.6+w,.2],[-2.6+w,-.2]]}
  else if(pose==='brace'){legs=[[.75,.1],[-.15,.3]];arms=[[-.9,-.4],[-1.2,-.3]];lean-=.28}
  else{const w=Math.sin(ph)*.05;legs=[[.07,.02],[-.07,.02]];arms=[[.16+w,.14],[-.16+w,.14]]}

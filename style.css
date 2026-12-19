@@ -99,3 +99,12 @@ h1{font:400 1px/1 var(--disp);color:var(--ink)}h1 span,h1 b,h1 em{font-weight:40
 .rk{display:flex;align-items:baseline;gap:6px;margin-top:6px;width:max-content;max-width:100%;background:#fffffff0;border:2px solid var(--ink);border-radius:var(--r);padding:0 10px;font-size:var(--fs-note);line-height:1.6}.rk b{font:400 18px/1.4 var(--disp);font-variant-numeric:tabular-nums;color:var(--red)}.rk small{font-size:var(--fs-min);color:var(--sub)}.rk em{font-style:normal;font-weight:900;color:var(--ok)}.rk em:empty{display:none}
 .warn{margin-top:10px;background:#23262ee0;color:#fff;border-radius:var(--r);padding:6px 12px;font-size:var(--fs-min);line-height:1.5;width:min(400px,100%)}
 @media(max-height:740px){.cont .lead{display:none}}
+
+/* 極端な特訓 */
+.opts .hot,.card.hot{background:var(--red);color:#fff}.opts .hot small,.card.hot small{color:#fff}.card.hot span{color:var(--ink)}
+.card.back{min-height:48px;background:#fff;border-style:dashed;border-color:var(--sub);color:var(--sub);text-align:center;grid-template-columns:1fr}
+.dont{margin-top:8px;font-size:var(--fs-min);color:var(--sub);text-align:center}
+@media(min-width:768px){.card.back{align-content:center;min-height:124px}}
+@media(min-width:768px){.cards:has(.hot){grid-template-columns:repeat(4,1fr)}}
+@media(max-height:700px){.xc .card{min-height:52px;padding:4px 14px}.xc{gap:6px}}
+.band b,.band span,.how,.card b{text-wrap:balance}
